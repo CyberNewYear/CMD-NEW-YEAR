@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEW YEAR TERMINAL</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #020604;
+    color: #35ff70;
+    font-family: Consolas, monospace;
+    overflow-x: hidden;
+}
+
+.terminal {
+    width: 100%;
+    max-width: 950px;
+    margin: auto;
+    padding: 20px 12px 40px;
+    text-align: center;
+}
+
+.top {
+    text-align: left;
+    font-size: 13px;
+    border-bottom: 1px solid #17652f;
+    padding: 12px;
+    color: #35ff70;
+}
+
+#console {
+    text-align: left;
+    min-height: 125px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: #35ff70;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+h1 {
+    font-size: clamp(22px, 5vw, 40px);
+    color: #4cff80;
+    text-shadow: 0 0 12px #00ff55;
+    margin: 25px 0;
+}
+
+.art {
+    white-space: pre;
+    font-size: clamp(10px, 2.5vw, 19px);
+    line-height: 1.15;
+    font-weight: bold;
+    text-align: center;
+    text-shadow: 0 0 9px currentColor;
+}
+
+.green { color: #25ff62; }
+.gold { color: #ffe45c; }
+.red { color: #ff5252; }
+.blue { color: #42caff; }
+.purple { color: #d66aff; }
+
+.status {
+    text-align: left;
+    margin-top: 30px;
+    border-top: 1px solid #17652f;
+    padding: 15px;
+    font-size: 13px;
+    line-height: 2;
+}
+
+.cursor {
+    animation: blink 0.7s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="terminal">
+
+    <div class="top">
+        C:\WINDOWS\SYSTEM32\CMD.EXE
+        <span style="float:right">● ONLINE</span>
+    </div>
+
+    <div id="console"></div>
+
+    <h1>С НОВЫМ ГОДОМ!</h1>
+
+    <div class="art" id="tree"></div>
+
+    <div class="status">
+        [+] CHRISTMAS TREE: LOADED<br>
+        [+] GARLAND: ACTIVE<br>
+        [+] HOLIDAY SPIRIT: 100%<br>
+        [+] SYSTEM STATUS: HAPPY NEW YEAR<br>
+        <br>
+        C:\Users\Guest&gt; <span class="cursor">_</span>
+    </div>
+
+</div>
+
+<script>
+
+const commands = [
+    "Microsoft Windows [Version 12.0]",
+    "C:\\Users\\Guest> dir /s",
+    "",
+    "Scanning festive directory...",
+    "Loading Christmas decorations...",
+    "Installing holiday spirit...",
+    "Christmas tree successfully generated.",
+    "GARLAND: ACTIVATED",
+    "SYSTEM READY."
+];
+
+let line = 0;
+
+function typeCommand() {
+    if (line >= commands.length) {
+        return;
+    }
+
+    const consoleBox = document.getElementById("console");
+    consoleBox.innerHTML += commands[line] + "\n";
+    line++;
+
+    setTimeout(typeCommand, 450);
+}
+
+typeCommand();
+
+const rows = 17;
+let treeHTML = "";
+
+for (let i = 0; i < rows; i++) {
+    let row = "";
+
+    for (let j = 0; j < rows * 2 + 1; j++) {
+        let center = rows;
+        let distance = Math.abs(j - center);
+
+        if (distance <= i) {
+            let random = Math.random();
+
+            if (random < 0.13) {
+                row += '<span class="gold">*</span>';
+            } else if (random < 0.25) {
+                row += '<span class="red">@</span>';
+            } else if (random < 0.36) {
+                row += '<span class="blue">.</span>';
+            } else if (random < 0.44) {
+                row += '<span class="purple">o</span>';
+            } else {
+                row += '<span class="green">#</span>';
+            }
+        } else {
+            row += " ";
+        }
+    }
+
+    treeHTML += row + "\n";
+}
+
+treeHTML +=
+    " ".repeat(rows - 1) +
+    '<span class="gold">|||</span>\n';
+
+treeHTML +=
+    " ".repeat(rows - 1) +
+    '<span class="gold">|||</span>';
+
+document.getElementById("tree").innerHTML = treeHTML;
+
+// Garland animation
+const lights = document.querySelectorAll(
+    ".art span"
+);
+
+const colors = [
+    "#ff4545",
+    "#ffe45c",
+    "#42caff",
+    "#d66aff",
+    "#25ff62"
+];
+
+let colorIndex = 0;
+
+setInterval(() => {
+    lights.forEach((light, index) => {
+        if (index % 3 === 0 || index % 5 === 0) {
+            light.style.color =
+                colors[(colorIndex + index) % colors.length];
+
+            light.style.textShadow =
+                "0 0 12px currentColor";
+        }
+    });
+
+    colorIndex++;
+}, 350);
+
+</script>
+
+</body>
+</html>

@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEW YEAR TERMINAL</title>
+<title>NEW YEAR TERMINAL 2027</title>
 
 <style>
 * {
@@ -33,7 +33,6 @@ body {
     font-size: 13px;
     border-bottom: 1px solid #17652f;
     padding: 12px;
-    color: #35ff70;
 }
 
 #console {
@@ -41,7 +40,6 @@ body {
     min-height: 125px;
     font-size: 14px;
     line-height: 1.8;
-    color: #35ff70;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
@@ -51,6 +49,12 @@ h1 {
     color: #4cff80;
     text-shadow: 0 0 12px #00ff55;
     margin: 25px 0;
+    opacity: 0;
+    transition: opacity 1s;
+}
+
+h1.show {
+    opacity: 1;
 }
 
 .art {
@@ -59,7 +63,7 @@ h1 {
     line-height: 1.15;
     font-weight: bold;
     text-align: center;
-    text-shadow: 0 0 9px currentColor;
+    min-height: 20px;
 }
 
 .green { color: #25ff62; }
@@ -84,7 +88,6 @@ h1 {
 @keyframes blink {
     50% { opacity: 0; }
 }
-
 </style>
 </head>
 
@@ -99,15 +102,15 @@ h1 {
 
     <div id="console"></div>
 
-    <h1>С НОВЫМ ГОДОМ!</h1>
+    <h1 id="greeting">С НОВЫМ ГОДОМ!</h1>
 
     <div class="art" id="tree"></div>
 
     <div class="status">
-        [+] CHRISTMAS TREE: LOADED<br>
-        [+] GARLAND: ACTIVE<br>
+        [+] CHRISTMAS TREE: <span id="treeStatus">LOADING...</span><br>
+        [+] GARLAND: <span id="garlandStatus">WAITING...</span><br>
         [+] HOLIDAY SPIRIT: 100%<br>
-        [+] SYSTEM STATUS: HAPPY NEW YEAR<br>
+        [+] SYSTEM STATUS: HAPPY NEW YEAR 2027<br>
         <br>
         C:\Users\Guest&gt; <span class="cursor">_</span>
     </div>
@@ -115,7 +118,6 @@ h1 {
 </div>
 
 <script>
-
 const commands = [
     "Microsoft Windows [Version 12.0]",
     "C:\\Users\\Guest> dir /s",
@@ -124,7 +126,7 @@ const commands = [
     "Loading Christmas decorations...",
     "Installing holiday spirit...",
     "Christmas tree successfully generated.",
-    "GARLAND: ACTIVATED",
+    "Preparing New Year celebration...",
     "SYSTEM READY."
 ];
 
@@ -132,6 +134,7 @@ let line = 0;
 
 function typeCommand() {
     if (line >= commands.length) {
+        setTimeout(showGreeting, 500);
         return;
     }
 
@@ -142,79 +145,107 @@ function typeCommand() {
     setTimeout(typeCommand, 450);
 }
 
-typeCommand();
+function showGreeting() {
+    document.getElementById("greeting").classList.add("show");
+    setTimeout(generateTree, 1200);
+}
 
-const rows = 17;
-let treeHTML = "";
+function generateTree() {
+    const rows = 19;
+    let treeLines = [];
 
-for (let i = 0; i < rows; i++) {
-    let row = "";
+    for (let i = 0; i < rows; i++) {
+        let row = "";
 
-    for (let j = 0; j < rows * 2 + 1; j++) {
-        let center = rows;
-        let distance = Math.abs(j - center);
+        for (let j = 0; j < rows * 2 + 1; j++) {
+            let distance = Math.abs(j - rows);
 
-        if (distance <= i) {
-            let random = Math.random();
+            if (distance <= i) {
+                let random = Math.random();
 
-            if (random < 0.13) {
-                row += '<span class="gold">*</span>';
-            } else if (random < 0.25) {
-                row += '<span class="red">@</span>';
-            } else if (random < 0.36) {
-                row += '<span class="blue">.</span>';
-            } else if (random < 0.44) {
-                row += '<span class="purple">o</span>';
+                if (random < 0.13) {
+                    row += '<span class="gold">*</span>';
+                } else if (random < 0.25) {
+                    row += '<span class="red">@</span>';
+                } else if (random < 0.36) {
+                    row += '<span class="blue">.</span>';
+                } else if (random < 0.44) {
+                    row += '<span class="purple">o</span>';
+                } else {
+                    row += '<span class="green">#</span>';
+                }
             } else {
-                row += '<span class="green">#</span>';
+                row += " ";
             }
+        }
+
+        treeLines.push(row);
+    }
+
+    treeLines.push(
+        " ".repeat(rows - 1) +
+        '<span class="gold">|||</span>'
+    );
+
+    treeLines.push(
+        " ".repeat(rows - 1) +
+        '<span class="gold">|||</span>'
+    );
+
+    const treeElement = document.getElementById("tree");
+    treeElement.innerHTML = "";
+
+    let currentLine = 0;
+
+    function growTree() {
+        if (currentLine < treeLines.length) {
+            treeElement.innerHTML += treeLines[currentLine] + "\n";
+            currentLine++;
+            setTimeout(growTree, 180);
         } else {
-            row += " ";
+            document.getElementById("treeStatus").textContent = "LOADED";
+            startGarland();
         }
     }
 
-    treeHTML += row + "\n";
+    growTree();
 }
 
-treeHTML +=
-    " ".repeat(rows - 1) +
-    '<span class="gold">|||</span>\n';
+function startGarland() {
+    const lights = document.querySelectorAll("#tree span");
 
-treeHTML +=
-    " ".repeat(rows - 1) +
-    '<span class="gold">|||</span>';
+    const colors = [
+        "#ff4545",
+        "#ffe45c",
+        "#42caff",
+        "#d66aff",
+        "#25ff62"
+    ];
 
-document.getElementById("tree").innerHTML = treeHTML;
+    let colorIndex = 0;
 
-// Garland animation
-const lights = document.querySelectorAll(
-    ".art span"
-);
+    document.getElementById("garlandStatus").textContent = "ACTIVE";
 
-const colors = [
-    "#ff4545",
-    "#ffe45c",
-    "#42caff",
-    "#d66aff",
-    "#25ff62"
-];
+    setInterval(() => {
+        lights.forEach((light, index) => {
+            if (
+                light.classList.contains("gold") ||
+                light.classList.contains("red") ||
+                light.classList.contains("blue") ||
+                light.classList.contains("purple")
+            ) {
+                light.style.color =
+                    colors[(colorIndex + index) % colors.length];
 
-let colorIndex = 0;
+                light.style.textShadow = "0 0 12px currentColor";
+            }
+        });
 
-setInterval(() => {
-    lights.forEach((light, index) => {
-        if (index % 3 === 0 || index % 5 === 0) {
-            light.style.color =
-                colors[(colorIndex + index) % colors.length];
+        colorIndex++;
+    }, 350);
+}
 
-            light.style.textShadow =
-                "0 0 12px currentColor";
-        }
-    });
-
-    colorIndex++;
-}, 350);
-
+typeCommand();
 </script>
 
 </body>
